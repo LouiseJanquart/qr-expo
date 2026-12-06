@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <header>
-      <h1>100 Pièces de Bois</h1>
+      <h1>QR code</h1>
       <p>
         {{ takenCount }} pièce{{ takenCount > 1 ? "s" : "" }} adoptée{{ takenCount > 1 ? "s" : "" }} sur 100.
         Chaque pièce adoptée rejoint la mosaïque.
@@ -27,7 +27,7 @@
 const { data: pieces } = await useFetch("/api/pieces", { default: () => [] });
 const takenCount = computed(() => pieces.value.filter((p) => p.is_taken).length);
 
-useHead({ title: "100 Pièces de Bois — mosaïque" });
+useHead({ title: "QR code" });
 </script>
 
 <style scoped>
