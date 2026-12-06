@@ -1,0 +1,7 @@
+# Netlify détecte Nuxt et génère les fonctions serveur (preset nitro « netlify »).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

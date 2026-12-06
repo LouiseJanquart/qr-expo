@@ -23,5 +23,5 @@ logs
 .env.*
 !.env.example
 
-# SQLite database (données personnelles, recréée au démarrage)
+# Ancienne base SQLite locale (remplacée par Neon)
 database.db
