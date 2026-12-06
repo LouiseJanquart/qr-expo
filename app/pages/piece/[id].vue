@@ -58,7 +58,7 @@ const submitAdoption = async () => {
   }
 };
 
-useHead(() => ({ title: piece.value ? `Pièce N°${piece.value.id} — 100 Pièces de Bois` : "Pièce introuvable" }));
+useHead(() => ({ title: piece.value ? `Pièce N°${piece.value.id} — QR code` : "Pièce introuvable" }));
 </script>
 
 <style scoped>
