@@ -1,10 +1,10 @@
-export default defineEventHandler((event) => {
-  const id = parseInt(getRouterParam(event, "id"));
-  if (!id || id < 1 || id > 100) {
+export default defineEventHandler(async (event) => {
+  const id = Number(getRouterParam(event, "id"));
+  if (!Number.isInteger(id) || id < 1 || id > 100) {
     throw createError({ statusCode: 404, statusMessage: "Pièce introuvable." });
   }
-  const { db } = useNitroApp();
-  const piece = db.prepare("SELECT * FROM pieces WHERE id = ?").get(id);
+  const sql = useDb();
+  const [piece] = await sql`SELECT id, is_taken, adopter_name, city FROM pieces WHERE id = ${id}`;
   if (!piece) {
     throw createError({ statusCode: 404, statusMessage: "Pièce introuvable." });
   }

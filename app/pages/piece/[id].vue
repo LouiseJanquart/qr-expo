@@ -11,7 +11,7 @@
       <h1>Pièce N°{{ piece.id }}</h1>
       <img class="fragment" :src="fragmentSrc(piece.id)" :alt="`Fragment de QR code de la pièce ${piece.id}`" />
 
-      <div v-if="piece.is_taken === 1" class="adopted">
+      <div v-if="piece.is_taken" class="adopted">
         <p class="badge">Adoptée</p>
         <p><strong>Par :</strong> {{ piece.adopter_name }}</p>
         <p><strong>Ville :</strong> {{ piece.city }}</p>

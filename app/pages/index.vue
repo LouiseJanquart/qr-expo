@@ -13,11 +13,11 @@
         v-for="piece in pieces"
         :key="piece.id"
         :to="`/piece/${piece.id}`"
-        :class="['tile', { 'is-taken': piece.is_taken === 1 }]"
-        :aria-label="`Pièce ${piece.id}${piece.is_taken === 1 ? ', adoptée' : ', libre'}`"
+        :class="['tile', { 'is-taken': piece.is_taken }]"
+        :aria-label="`Pièce ${piece.id}${piece.is_taken ? ', adoptée' : ', libre'}`"
       >
         <img :src="fragmentSrc(piece.id)" alt="" loading="lazy" />
-        <span v-if="piece.is_taken !== 1" class="tile-number">{{ piece.id }}</span>
+        <span v-if="!piece.is_taken" class="tile-number">{{ piece.id }}</span>
       </NuxtLink>
     </main>
   </div>
@@ -25,7 +25,7 @@
 
 <script setup>
 const { data: pieces } = await useFetch("/api/pieces", { default: () => [] });
-const takenCount = computed(() => pieces.value.filter((p) => p.is_taken === 1).length);
+const takenCount = computed(() => pieces.value.filter((p) => p.is_taken).length);
 
 useHead({ title: "100 Pièces de Bois — mosaïque" });
 </script>
