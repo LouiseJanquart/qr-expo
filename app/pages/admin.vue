@@ -1,321 +1,201 @@
 <template>
-  <div class="admin">
-    <header class="bar">
-      <h1>QR code · admin</h1>
-      <button v-if="isAdmin" type="button" class="link" @click="logout">Se déconnecter</button>
+  <main>
+    <header class="tete">
+      <span>Encoder</span>
+      <button v-if="me.admin" type="button" class="lien" @click="deconnecter">Se déconnecter</button>
     </header>
 
-    <!-- Connexion -->
-    <form v-if="!isAdmin" class="card" @submit.prevent="login">
-      <label for="password">Mot de passe</label>
-      <input id="password" v-model="password" type="password" autocomplete="current-password" required />
-      <p v-if="loginError" class="error" role="alert">{{ loginError }}</p>
-      <button type="submit" class="primary" :disabled="busy">Se connecter</button>
+    <form v-if="!me.admin" class="tirage entree" @submit.prevent="connecter">
+      <label for="passe">Mot de passe</label>
+      <input id="passe" v-model="passe" type="password" autocomplete="current-password" required />
+      <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
+      <div class="bas"><button class="plein" :disabled="occupe">Se connecter</button></div>
     </form>
 
     <template v-else>
-      <!-- Encoder une acquisition -->
-      <form class="card" @submit.prevent="save">
-        <label for="num">Numéro du morceau</label>
-        <input
-          id="num"
-          v-model.number="num"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          max="100"
-          placeholder="1 à 100"
-          required
-          class="num"
-        />
-
-        <div v-if="current" class="preview">
-          <img :src="fragmentSrc(current.id)" alt="" />
-          <p v-if="current.is_taken">
-            Déjà acquis par <strong>{{ current.adopter_name }}</strong>, {{ current.city }}.
-            Tu peux corriger ci-dessous.
-          </p>
-          <p v-else>Pas encore acquis.</p>
-        </div>
-
-        <label for="first">Prénom</label>
-        <input id="first" v-model.trim="firstName" autocomplete="off" autocapitalize="words" required />
-
-        <label for="city">Ville</label>
-        <input id="city" v-model.trim="city" autocomplete="off" autocapitalize="words" required />
-
-        <p v-if="message" :class="messageIsError ? 'error' : 'success'" role="status">{{ message }}</p>
-
-        <button type="submit" class="primary" :disabled="busy || !current">
-          {{ current?.is_taken ? "Corriger" : "Enregistrer l'acquisition" }}
-        </button>
-        <button v-if="current?.is_taken" type="button" class="danger" :disabled="busy" @click="release">
-          Libérer ce morceau
-        </button>
-      </form>
-
-      <!-- Liste des acquisitions -->
-      <section class="card">
-        <h2>{{ acquired.length }} morceau{{ acquired.length > 1 ? "x" : "" }} acquis</h2>
-        <p v-if="!acquired.length" class="muted">Aucun pour l'instant.</p>
-        <ul class="list">
-          <li v-for="p in acquired" :key="p.id">
-            <button type="button" @click="pick(p.id)">
-              <span class="badge">{{ p.id }}</span>
-              <span>{{ p.adopter_name }} · {{ p.city }}</span>
+      <div class="tirage" @click="toucher"><MosaiqueQr ref="mosaique" :pieces="parNumero" :neuf="neuf" tous /></div>
+      <div class="cartel">
+        <h1>{{ acquis.length }} morceau{{ acquis.length > 1 ? "x" : "" }} acquis sur 100</h1>
+        <p class="num">
+          <label for="num">Touchez un morceau ou tapez son numéro</label>
+          <input id="num" v-model="num" inputmode="numeric" maxlength="3" autocomplete="off" @change="parNum" />
+        </p>
+      </div>
+      <details v-if="acquis.length">
+        <summary>Voir les acquisitions</summary>
+        <ul class="acquis">
+          <li v-for="p in acquis" :key="p.id">
+            <button type="button" @click="editer(p.id)">
+              <i>{{ p.id }}</i><span>{{ p.adopter_name }}, {{ p.city }}</span>
             </button>
           </li>
         </ul>
-      </section>
+      </details>
     </template>
-  </div>
+
+    <dialog ref="fiche" aria-labelledby="titre" @close="fermee" @click.self="fiche.close()">
+      <div v-if="ouvert" class="fiche">
+        <div><MorceauGrave :n="ouvert.id" /></div>
+        <form autocomplete="off" @submit.prevent="enregistrer">
+          <div class="haut">
+            <h2 id="titre" ref="titre" tabindex="-1">Morceau {{ ouvert.id }}</h2>
+            <button type="button" class="croix" aria-label="Fermer" @click="fiche.close()">
+              <svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" /></svg>
+            </button>
+          </div>
+          <label for="prenom">Prénom</label>
+          <input id="prenom" ref="champPrenom" v-model="prenom" autocapitalize="words" maxlength="40" required enterkeyhint="next" @keydown.enter="suivant" />
+          <label for="ville">Ville</label>
+          <input id="ville" ref="champVille" v-model="ville" autocapitalize="words" maxlength="40" required enterkeyhint="done" />
+          <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
+          <div class="bas">
+            <button class="plein" :disabled="occupe">Enregistrer</button>
+            <button v-if="ouvert.is_taken" type="button" class="lien liberer" :disabled="occupe" @click="liberer">
+              {{ sur ? "Oui, effacer" : "Libérer ce morceau" }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div :class="['avis', { la: avis.la }]" role="status">
+      <span>{{ avis.texte }}</span>
+      <button v-if="avis.annuler" type="button" class="lien" @click="avis.annuler">Annuler</button>
+    </div>
+  </main>
 </template>
 
 <script setup>
-useHead({ title: "Admin — QR code", meta: [{ name: "robots", content: "noindex" }] });
+useHead({ title: "Encoder, QR Code", meta: [{ name: "robots", content: "noindex" }] });
 
-const { data: me, refresh: refreshMe } = await useFetch("/api/admin/me", { default: () => ({ admin: false }) });
-const isAdmin = computed(() => me.value.admin);
+const { data: me, refresh: relireMoi } = await useFetch("/api/admin/me", { default: () => ({ admin: false }) });
+// Les morceaux arrivent les derniers encodés d'abord. Sans connexion, la liste reste vide.
+const { data: pieces, refresh: relire } = await useFetch("/api/admin/pieces", { default: () => [], immediate: me.value.admin });
+const parNumero = computed(() => [...pieces.value].sort((a, b) => a.id - b.id));
+const acquis = computed(() => pieces.value.filter((p) => p.is_taken));
 
-const { data: pieces, refresh: refreshPieces } = await useFetch("/api/pieces", { default: () => [] });
-const acquired = computed(() => pieces.value.filter((p) => p.is_taken));
+const occupe = ref(false);
+const erreur = ref("");
+// Lance une action, garde le message si elle échoue, et repasse à la connexion si la session a expiré.
+const tenter = async (action) => {
+  if (occupe.value) return false;
+  occupe.value = true;
+  erreur.value = "";
+  try {
+    await action();
+    return true;
+  } catch (e) {
+    erreur.value = e?.data?.statusMessage || "Ça n'a pas marché. Vérifiez la connexion et réessayez.";
+    if (e?.status === 401 && me.value.admin) {
+      fiche.value.close();
+      erreur.value = "La session a expiré, reconnectez-vous.";
+      await relireMoi();
+    }
+    return false;
+  } finally {
+    occupe.value = false;
+  }
+};
 
-const password = ref("");
-const loginError = ref("");
-const busy = ref(false);
-
-const num = ref(null);
-const firstName = ref("");
-const city = ref("");
-const message = ref("");
-const messageIsError = ref(false);
-
-const current = computed(() => pieces.value.find((p) => p.id === num.value) || null);
-
-// Quand on tape un numéro, on pré-remplit avec ce qui est déjà encodé.
-watch(current, (p) => {
-  firstName.value = p?.adopter_name || "";
-  city.value = p?.city || "";
-  message.value = "";
+// ---- Connexion
+const passe = ref("");
+const connecter = () => tenter(async () => {
+  await $fetch("/api/admin/login", { method: "POST", body: { password: passe.value } });
+  passe.value = "";
+  await relire();
+  await relireMoi();
+});
+const deconnecter = () => tenter(async () => {
+  await $fetch("/api/admin/logout", { method: "POST" });
+  avis.value = { la: false, texte: "" };
+  await relireMoi();
 });
 
-const pick = (id) => {
-  num.value = id;
-  window.scrollTo({ top: 0, behavior: "smooth" });
+// ---- Fiche d'un morceau
+const fiche = ref(null);
+const mosaique = ref(null);
+const titre = ref(null);
+const champPrenom = ref(null);
+const champVille = ref(null);
+const ouvert = ref(null);
+const prenom = ref("");
+const ville = ref("");
+const num = ref("");
+const neuf = ref(0);
+const sur = ref(false); // « Libérer » demande une seconde pression
+
+const editer = async (id) => {
+  const p = pieces.value.find((p) => p.id === id);
+  ouvert.value = p;
+  prenom.value = p.adopter_name || "";
+  ville.value = p.city || "";
+  erreur.value = "";
+  sur.value = false;
+  neuf.value = 0;
+  // La fiche se décolle depuis la place du morceau.
+  const r = mosaique.value.$el.querySelector(`[data-n="${id}"]`).getBoundingClientRect();
+  fiche.value.style.setProperty("--dx", `${r.x + r.width / 2 - innerWidth / 2}px`);
+  fiche.value.style.setProperty("--dy", `${r.y + r.height / 2 - innerHeight / 2}px`);
+  await nextTick();
+  fiche.value.showModal();
+  (p.is_taken ? titre : champPrenom).value.focus({ preventScroll: true });
+};
+const fermee = () => {
+  ouvert.value = null;
+  num.value = "";
+};
+const toucher = (e) => {
+  const p = e.target.closest(".p");
+  if (p) editer(+p.dataset.n);
+};
+const parNum = () => {
+  if (!num.value) return;
+  const n = Number(num.value);
+  if (Number.isInteger(n) && n >= 1 && n <= 100) return editer(n);
+  num.value = "";
+  annoncer("Il faut un numéro de 1 à 100.");
+};
+const suivant = (e) => {
+  if (ville.value) return;
+  e.preventDefault();
+  champVille.value.focus();
 };
 
-const errorText = (e) => e?.data?.statusMessage || "Une erreur est survenue, réessaie.";
-
-const login = async () => {
-  busy.value = true;
-  loginError.value = "";
-  try {
-    await $fetch("/api/admin/login", { method: "POST", body: { password: password.value } });
-    password.value = "";
-    await refreshMe();
-  } catch (e) {
-    loginError.value = errorText(e);
-  } finally {
-    busy.value = false;
-  }
+// ---- Message de confirmation, avec retour en arrière
+const avis = ref({ la: false, texte: "" });
+let minuterie;
+const annoncer = (texte, annuler) => {
+  avis.value = { la: true, texte, annuler };
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => (avis.value.la = false), 7000);
 };
+onBeforeUnmount(() => clearTimeout(minuterie));
 
-const logout = async () => {
-  await $fetch("/api/admin/logout", { method: "POST" });
-  await refreshMe();
+const ecrire = async (id, a, c) => {
+  if (a) await $fetch(`/api/admin/pieces/${id}`, { method: "PUT", body: { first_name: a, city: c } });
+  else await $fetch(`/api/admin/pieces/${id}`, { method: "DELETE" });
+  await relire();
 };
-
-const save = async () => {
-  busy.value = true;
-  try {
-    const id = num.value;
-    await $fetch(`/api/admin/pieces/${id}`, {
-      method: "PUT",
-      body: { first_name: firstName.value, city: city.value },
-    });
-    await refreshPieces();
-    message.value = `Morceau ${id} enregistré.`;
-    messageIsError.value = false;
-  } catch (e) {
-    if (e?.status === 401) await refreshMe();
-    message.value = errorText(e);
-    messageIsError.value = true;
-  } finally {
-    busy.value = false;
-  }
+const changer = async (a, c, texte) => {
+  const avant = ouvert.value;
+  if (!(await tenter(() => ecrire(avant.id, a, c)))) return;
+  neuf.value = a && !avant.is_taken ? avant.id : 0;
+  fiche.value.close();
+  annoncer(texte, async () => {
+    neuf.value = 0;
+    if (await tenter(() => ecrire(avant.id, avant.adopter_name, avant.city))) avis.value.la = false;
+    else annoncer(erreur.value);
+  });
 };
-
-const release = async () => {
-  const id = num.value;
-  if (!window.confirm(`Libérer le morceau ${id} ? Le prénom et la ville seront effacés.`)) return;
-  busy.value = true;
-  try {
-    await $fetch(`/api/admin/pieces/${id}`, { method: "DELETE" });
-    await refreshPieces();
-    message.value = `Morceau ${id} libéré.`;
-    messageIsError.value = false;
-  } catch (e) {
-    if (e?.status === 401) await refreshMe();
-    message.value = errorText(e);
-    messageIsError.value = true;
-  } finally {
-    busy.value = false;
-  }
+const enregistrer = () => {
+  const a = prenom.value.trim();
+  const c = ville.value.trim();
+  if (!a) return champPrenom.value.focus();
+  if (!c) return champVille.value.focus();
+  changer(a, c, `Morceau ${ouvert.value.id} enregistré pour ${a}.`);
+};
+const liberer = () => {
+  if (!sur.value) return (sur.value = true);
+  changer(null, null, `Morceau ${ouvert.value.id} libéré.`);
 };
 </script>
-
-<style scoped>
-.admin {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 12px 16px 48px;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-h1 {
-  font-size: 1.25rem;
-  margin: 0;
-}
-
-h2 {
-  font-size: 1.1rem;
-  margin: 0 0 12px;
-}
-
-.card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
-  border: 1px solid #ececec;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-label {
-  display: block;
-  font-weight: 600;
-  margin: 14px 0 6px;
-}
-
-label:first-child {
-  margin-top: 0;
-}
-
-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  font-size: 1rem; /* 16 px : évite le zoom automatique sur iPhone */
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
-
-.num {
-  font-size: 1.5rem;
-  text-align: center;
-}
-
-.preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.preview img {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-}
-
-.preview p {
-  margin: 0;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.primary,
-.danger {
-  width: 100%;
-  margin-top: 18px;
-  padding: 14px;
-  min-height: 48px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-}
-
-.primary {
-  background: #2a5572;
-  color: #fff;
-}
-
-.danger {
-  margin-top: 10px;
-  background: #fff;
-  color: #b42318;
-  border: 1px solid #f0c2bd;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-.link {
-  background: none;
-  border: none;
-  color: inherit;
-  text-decoration: underline;
-  padding: 8px 0;
-}
-
-.error {
-  color: #b42318;
-}
-
-.success {
-  color: #1d6b4f;
-}
-
-.muted {
-  opacity: 0.7;
-}
-
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.list button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 0;
-  background: none;
-  border: none;
-  border-top: 1px solid #eee;
-  text-align: left;
-}
-
-.badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  background: #e8eef2;
-  font-weight: 700;
-}
-</style>

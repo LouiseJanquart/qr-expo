@@ -1,0 +1,108 @@
+@font-face{font-family:Piazzolla;font-weight:100 900;font-display:swap;src:url(/gravure/piazzolla.woff2) format('woff2')}
+:root{color-scheme:light;--encre:#25324a;--claire:#4a5e80;--papier:#fff;--mur:#e4e9ec;--rouge:#c02232;--encres:url(/gravure/encres.webp);
+--out:cubic-bezier(.23,1,.32,1);--flip:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mur);color:var(--encre);font:400 18px/1.35 Piazzolla,Georgia,serif;overflow-x:clip;padding-bottom:28px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul{margin:0;padding:0;font:inherit}ul{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2.5px solid var(--encre);outline-offset:3px}
+h1:focus,h2:focus{outline:none}
+.lien{min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+
+/* Un tirage au mur, un cartel dessous : la même page pour les visiteurs et pour l'encodage */
+main{width:min(100% - 40px,max(320px,100vh - 224px),860px);margin:auto}
+.tete{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:104px}
+.tete span{display:flex;align-items:center;gap:14px;font-weight:600;font-size:26px;line-height:1}
+.tete img{width:44px;display:block}
+.tirage{position:relative;background:var(--papier);padding:7% 6% 5% 4%}
+.cartel{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding-top:18px}
+.cartel h1{font-weight:600;font-size:22px}
+.cartel p:last-child{flex-basis:100%;color:var(--claire)}
+
+.m{display:block;position:relative;width:100%;aspect-ratio:1;background:var(--encres) 0 0/1000% 1000%}
+canvas{display:block;width:100%}
+.mosaique{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));cursor:default;-webkit-tap-highlight-color:transparent}
+.p{opacity:.13}.p.a{opacity:1}
+.p:focus-visible{outline:3px solid var(--rouge);outline-offset:0}
+.vague .p{animation:pose .6s var(--out) backwards;animation-play-state:paused;animation-delay:calc(var(--d)*18ms)}
+.vague.prete .p{animation-play-state:running}
+@keyframes pose{from{opacity:0}}
+.p.neuf{animation:encre 1.6s var(--out) .3s backwards}
+@keyframes encre{from{opacity:.13}}
+.p[role]{cursor:pointer}
+@media(hover:hover) and (pointer:fine){.p .m{transition:transform .2s var(--out)}.p[role]:hover .m{transform:scale(1.12)}.p[role]:not(.a):hover{opacity:.4}}
+
+/* Le morceau se décolle du tirage, grandit, puis montre le dos de sa feuille */
+.carte{position:absolute;z-index:2;perspective:1600px;transform:var(--pose);transition:transform .42s var(--flip) .12s;cursor:pointer}
+.carte.la{transform:none;transition:transform .6s var(--flip);z-index:3}
+.feuille{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s var(--flip)}
+.la .feuille{transform:rotateY(180deg);transition:transform .75s var(--flip) .42s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papier);transition:box-shadow .4s}
+.la .face{box-shadow:0 1px 3px rgb(37 50 74/.2),0 18px 44px -8px rgb(37 50 74/.38)}
+.dos{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:flex-end;padding:9%;line-height:1.1}
+.dos strong{font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
+.dos em{font-style:normal;font-size:clamp(18px,.085*var(--c),28px);margin-top:.25em;overflow-wrap:anywhere}
+.dos img{position:absolute;top:9%;right:9%;width:15%}
+.dos i{font-style:normal;color:var(--claire);margin-bottom:auto;font-size:18px}
+
+/* Encoder : on écrit au dos du morceau */
+.num{display:flex;align-items:last baseline;gap:10px}
+.num label{flex:0 1 auto}.num input{width:76px;flex:none;text-align:center}
+input{height:48px;padding:0 2px;border:0;border-bottom:1.5px solid var(--encre);border-radius:0;background:none;font-size:22px;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}
+input::placeholder{color:#66738a;opacity:1}
+input:focus{outline:none;border-bottom-color:var(--rouge);box-shadow:0 1.5px var(--rouge)}
+dialog{border:0;padding:0;color:inherit;background:var(--papier);width:min(780px,100vw - 48px);max-width:none;max-height:none;box-shadow:0 24px 70px -12px rgb(37 50 74/.5);overflow:visible}
+dialog::backdrop{background:rgb(228 233 236/.86)}
+dialog[open]{animation:decolle .38s var(--flip)}dialog[open]::backdrop{animation:pose .3s}
+@keyframes decolle{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.2)}}
+.fiche{display:grid;grid-template-columns:1fr 1fr;min-height:390px}
+.fiche>div:first-child{padding:36px 0 36px 36px;align-self:center}
+form{display:flex;flex-direction:column;padding:32px 40px 34px}
+.haut{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px}
+.haut h2{font-weight:600;font-size:22px}
+.croix{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center}
+.croix svg{width:20px;stroke:currentColor;stroke-width:1.6;fill:none}
+form label{color:var(--claire);margin-top:14px}
+form input{font-size:30px;height:54px;width:100%}
+.bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:auto;padding-top:28px}
+.plein{background:var(--encre);color:#fff;font-weight:600;font-size:20px;min-height:52px;padding:2px 26px 0;transition:transform .14s var(--out),opacity .2s}
+.plein:active{transform:scale(.97)}
+.liberer{color:var(--rouge)}
+@media(max-width:640px){
+.tete{min-height:88px}.tete span{font-size:24px}
+dialog{width:100vw;margin:0 auto auto;box-shadow:0 20px 50px -10px rgb(37 50 74/.5)}
+dialog[open]{animation-name:descend}
+@keyframes descend{from{transform:translateY(-40px);opacity:0}}
+.fiche{display:block;min-height:0;position:relative}
+.fiche>div:first-child{position:absolute;top:16px;left:20px;width:64px;padding:0}
+form{padding:16px 20px 22px}.haut{margin:0 0 6px;padding-left:80px;min-height:64px}
+form label{margin-top:8px}form input{font-size:26px;height:48px}.bas{padding-top:20px}}
+
+details{margin-top:26px}
+summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;list-style:none}
+summary::-webkit-details-marker{display:none}
+.acquis{columns:2;column-gap:40px;padding:6px 0 24px}
+.acquis button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;text-align:start;break-inside:avoid}
+.acquis i{font-style:normal;color:var(--claire);width:2em;flex:none}
+@media(max-width:520px){.acquis{columns:1}}
+@media(hover:hover){.acquis button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}}
+.avis{position:fixed;z-index:9;left:50%;bottom:24px;width:max-content;max-width:calc(100vw - 32px);background:var(--papier);padding:4px 22px;display:flex;gap:20px;align-items:center;box-shadow:0 10px 30px -6px rgb(37 50 74/.4);transform:translate(-50%,14px);opacity:0;visibility:hidden;transition:transform .25s var(--out),opacity .2s,visibility 0s .25s}
+.avis.la{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
+
+@media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important}
+.carte,.carte.la{transform:none;opacity:0;transition:opacity .2s}.carte.la{opacity:1}.feuille,.la .feuille{transform:rotateY(180deg);transition:none}
+.avis{transition:opacity .2s}.p .m,.plein{transition:none!important;transform:none!important}}
+
+.entree{display:block;padding:32px 40px 34px;max-width:440px;margin:auto}
+.erreur{color:var(--rouge);margin-top:16px}
+.plein:disabled{opacity:.55}
+
+/* Intégrée dans un autre site (/?integre) : le tirage et son cartel, sans le mur autour */
+.integre,.integre body{background:#fff}
+.integre body{padding:0}
+.integre main{width:min(100%,860px)}
+.integre .cartel{padding-bottom:8px}
