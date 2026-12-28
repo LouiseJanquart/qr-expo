@@ -17,6 +17,7 @@ main{width:min(100% - 40px,max(320px,100vh - 224px),860px);margin:auto}
 .tete{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:104px}
 .tete span{display:flex;align-items:center;gap:14px;font-weight:600;font-size:26px;line-height:1}
 .tete img{width:44px;display:block}
+.scene{position:relative}
 .tirage{position:relative;background:var(--papier);padding:7% 6% 5% 4%}
 .cartel{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding-top:18px}
 .cartel h1{font-weight:600;font-size:22px}
@@ -27,9 +28,12 @@ canvas{display:block;width:100%}
 .mosaique{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));cursor:default;-webkit-tap-highlight-color:transparent}
 .p{opacity:.13}.p.a{opacity:1}
 .p:focus-visible{outline:3px solid var(--rouge);outline-offset:0}
-.vague .p{animation:pose .6s var(--out) backwards;animation-play-state:paused;animation-delay:calc(var(--d)*18ms)}
-.vague.prete .p{animation-play-state:running}
 @keyframes pose{from{opacity:0}}
+
+/* Le QR vide, puis les morceaux acquis s'encrent un par un */
+.lumiere{background-size:100% 100%}
+.lumiere .p{opacity:0}
+.lumiere.prete .p.a{opacity:1;animation:pose .9s cubic-bezier(.3,0,.3,1) backwards;animation-delay:calc(500ms + var(--r)*var(--pas))}
 .p.neuf{animation:encre 1.6s var(--out) .3s backwards}
 @keyframes encre{from{opacity:.13}}
 .p[role]{cursor:pointer}
@@ -42,7 +46,7 @@ canvas{display:block;width:100%}
 .la .feuille{transform:rotateY(180deg);transition:transform .75s var(--flip) .42s}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papier);transition:box-shadow .4s}
 .la .face{box-shadow:0 1px 3px rgb(37 50 74/.2),0 18px 44px -8px rgb(37 50 74/.38)}
-.dos{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:flex-end;padding:9%;line-height:1.1}
+.dos{font-family:Piazzolla,Georgia,serif;color:var(--encre);transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:flex-end;padding:9%;line-height:1.1}
 .dos strong{font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
 .dos em{font-style:normal;font-size:clamp(18px,.085*var(--c),28px);margin-top:.25em;overflow-wrap:anywhere}
 .dos img{position:absolute;top:9%;right:9%;width:15%}
@@ -106,3 +110,5 @@ summary::-webkit-details-marker{display:none}
 .integre body{padding:0}
 .integre main{width:min(100%,860px)}
 .integre .cartel{padding-bottom:8px}
+.integre .tete{display:none}
+
