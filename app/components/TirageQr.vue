@@ -107,11 +107,15 @@ onMounted(async () => {
   document.addEventListener("keydown", echap);
   addEventListener("resize", refermer);
   const essai = useRuntimeConfig().public.essai && "exemple" in document.documentElement.dataset;
-  const planche = new Image();
-  planche.src = "/gravure/encres.webp";
+  // On attend que la planche soit chargée, mais pas decode() : il peut rester en suspens tant que la page n'est pas dessinée.
+  const planche = new Promise((fin) => {
+    const image = new Image();
+    image.onload = image.onerror = fin;
+    image.src = "/gravure/encres.webp";
+  });
   const [acquisitions] = await Promise.allSettled([
     essai ? import("~/essais/exemple.js").then((m) => m.default) : $fetch("/api/pieces"),
-    planche.decode(),
+    planche,
   ]);
   if (acquisitions.status === "fulfilled") pieces.value = acquisitions.value;
   else erreur.value = true;
