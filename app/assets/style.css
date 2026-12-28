@@ -33,7 +33,7 @@ canvas{display:block;width:100%}
 /* Le QR vide, puis les morceaux acquis s'encrent un par un */
 .lumiere{background-size:100% 100%}
 .lumiere .p{opacity:0}
-.lumiere.prete .p.a{opacity:1;animation:pose .9s cubic-bezier(.3,0,.3,1) backwards;animation-delay:calc(500ms + var(--r)*var(--pas))}
+.lumiere.prete .p.a{opacity:1;animation:pose .9s cubic-bezier(.3,0,.3,1) backwards;animation-delay:calc(var(--debut,500ms) + var(--r)*var(--pas))}
 .p.neuf{animation:encre 1.6s var(--out) .3s backwards}
 @keyframes encre{from{opacity:.13}}
 .p[role]{cursor:pointer}

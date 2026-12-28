@@ -2,16 +2,16 @@
   <div>
     <div class="barre">Ici, la barre de WordPress.com</div>
     <SiteNathalie>
-      <a href="/qr-code/?exemple"><img src="/gravure/qr-vide.png" width="1600" height="1600" alt="QR code de Nathalie Gautier" /></a>
-      <template #appel><a href="/qr-code/?exemple">Touchez pour l’éveiller</a></template>
+      <a href="/qr-code/?exemple"><img :src="mur" width="1680" height="1828" alt="QR code de Nathalie Gautier. Touchez pour l’éveiller." /></a>
     </SiteNathalie>
   </div>
 </template>
 
 <script setup>
 // Tient lieu de la page WordPress de Nathalie, pour essayer l'enchaînement avant de toucher à son site.
+const mur = "/gravure/mur-vide.png";
 definePageMeta({ middleware: () => (useRuntimeConfig().public.essai ? undefined : navigateTo("/")) });
-useHead({ meta: [{ name: "robots", content: "noindex" }] });
+useHead({ title: "QR Code – NATHALIE GAUTIER", htmlAttrs: { class: "blanc" }, meta: [{ name: "robots", content: "noindex" }] });
 </script>
 
 <style>
