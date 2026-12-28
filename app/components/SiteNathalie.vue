@@ -34,7 +34,7 @@ useHead({ title: "QR Code – NATHALIE GAUTIER", htmlAttrs: { class: "blanc" } }
 /* La police est dans la page elle-même : le texte ne saute pas à l'arrivée. */
 @font-face{font-family:Inter;font-weight:400 550;src:url(~/assets/inter.woff2?inline) format('woff2')}
 .blanc body{background:#fff;padding:0}
-.site{--bord:min(7.5vw,75px);--pas-site:min(5vw,25px);color:#1e1e1e;font:400 clamp(14px,13.427px + .179vw,16px)/1.65 Inter,sans-serif;
+.site{-webkit-font-smoothing:antialiased;--bord:min(7.5vw,75px);--pas-site:min(5vw,25px);color:#1e1e1e;font:400 clamp(14px,13.427px + .179vw,16px)/1.65 Inter,sans-serif;
 padding-top:49px} /* la barre bleue de WordPress.com, qui n'est pas là à l'arrivée */
 @media(max-width:782px){.site{padding-top:45px}}
 .site a{color:inherit}

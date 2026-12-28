@@ -2,8 +2,8 @@
   <div>
     <div class="barre">Ici, la barre de WordPress.com</div>
     <SiteNathalie>
-      <a href="/qr-code?exemple"><img src="/gravure/qr-vide.png" width="1600" height="1600" alt="QR code de Nathalie Gautier" /></a>
-      <template #appel><a href="/qr-code?exemple">Touchez pour l’éveiller</a></template>
+      <a href="/qr-code/?exemple"><img src="/gravure/qr-vide.png" width="1600" height="1600" alt="QR code de Nathalie Gautier" /></a>
+      <template #appel><a href="/qr-code/?exemple">Touchez pour l’éveiller</a></template>
     </SiteNathalie>
   </div>
 </template>
