@@ -13,7 +13,6 @@
     <main>
       <h1>QR Code</h1>
       <div class="qr"><slot /></div>
-      <p class="appel"><slot name="appel" /></p>
       <p>Travail de décomposition d’un QR code. Impression sur base de matrices en plaque Lego.</p>
     </main>
     <footer>
@@ -27,7 +26,6 @@
 // Copie la page « QR Code » du WordPress de Nathalie (thème Assembler), pour qu'on ne voie pas qu'on en est sorti.
 // Les mesures viennent de la vraie page ; si son thème change, c'est ici qu'il faut suivre.
 const site = "https://nathaliegautier.wordpress.com/";
-useHead({ title: "QR Code – NATHALIE GAUTIER", htmlAttrs: { class: "blanc" } });
 </script>
 
 <style>
@@ -48,10 +46,10 @@ padding-top:49px} /* la barre bleue de WordPress.com, qui n'est pas là à l'arr
 @media(max-width:599px){.site .propos{display:none}.site .menu{display:block;order:1}}
 .site main{width:auto;max-width:none;margin:var(--pas-site) 0 0;padding:calc(2*var(--pas-site)) var(--bord) min(12.5vw,125px)}
 .site h1{font-weight:500;font-size:clamp(23px,18.768px + 1.335vw,38px);line-height:1;max-width:800px;margin:0 auto calc(2*var(--pas-site))}
-.site .qr{width:420px;max-width:100%;margin:auto}
-.site .qr>a img{display:block;width:100%;height:auto}
+/* La place de l'image du mur (public/gravure/mur-vide.png) : 1000 de large pour 1088 de haut */
+.site .qr{width:420px;max-width:100%;aspect-ratio:1000/1088;margin:auto}
+.site .qr img{display:block;width:100%;height:auto}
 .site main p{max-width:620px;margin:var(--pas-site) auto 0}
-.site .appel{text-align:center}
 .site footer{background:#eee;color:#000;text-align:center;margin-top:var(--pas-site);padding:calc(64px + var(--pas-site)) var(--bord) 200px}
 .site footer b{font-weight:550}
 </style>
