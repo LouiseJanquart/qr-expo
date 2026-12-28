@@ -115,7 +115,7 @@ onMounted(async () => {
   document.addEventListener("click", refermer);
   document.addEventListener("keydown", echap);
   addEventListener("resize", refermer);
-  const essai = useRuntimeConfig().public.essai && location.search.includes("exemple");
+  const essai = useRuntimeConfig().public.essai && "exemple" in document.documentElement.dataset;
   const planche = new Image();
   planche.src = "/gravure/encres.webp";
   const [acquisitions] = await Promise.allSettled([
@@ -137,6 +137,7 @@ onBeforeUnmount(() => {
 // à la largeur d'une page WordPress (620 px, 30 px de marge) et au milieu de l'écran.
 const depart = `(() => {
   const h = document.documentElement;
+  if (/[?&]exemple/.test(location.search)) h.dataset.exemple = ""; // noté ici : le routeur efface ensuite ces paramètres
   if (/[?&]integre/.test(location.search)) return h.classList.add("integre");
   const t = document.querySelector(".tirage").getBoundingClientRect(), m = document.querySelector(".mosaique").getBoundingClientRect();
   const k = Math.min(620, innerWidth - 60) / m.width;
