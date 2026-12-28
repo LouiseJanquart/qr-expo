@@ -27,9 +27,19 @@ canvas{display:block;width:100%}
 .mosaique{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));cursor:default;-webkit-tap-highlight-color:transparent}
 .p{opacity:.13}.p.a{opacity:1}
 .p:focus-visible{outline:3px solid var(--rouge);outline-offset:0}
-.vague .p{animation:pose .6s var(--out) backwards;animation-play-state:paused;animation-delay:calc(var(--d)*18ms)}
-.vague.prete .p{animation-play-state:running}
 @keyframes pose{from{opacity:0}}
+
+/* L'éveil : la page s'ouvre sur le QR vide, comme l'image de l'autre site, au même endroit et sur le même blanc.
+   Puis le mur apparaît, le tirage prend sa place et les morceaux acquis s'encrent un par un. */
+.lumiere{background-size:100% 100%}
+.lumiere .p{opacity:0}
+.lumiere.prete .p.a{opacity:1;animation:pose .9s cubic-bezier(.3,0,.3,1) backwards;animation-delay:calc(700ms + var(--r)*var(--pas))}
+html.visite body{transition:background-color 1.8s ease .3s}
+.visite .tirage{transition:transform 1.6s cubic-bezier(.65,0,.2,1) .2s}
+.visite :is(.tete,.cartel){transition:opacity 1.2s ease 1.2s}
+html.eveil body{background:#fff}
+.eveil .tirage{transform:var(--depart,none)}
+.eveil :is(.tete,.cartel){opacity:0}
 .p.neuf{animation:encre 1.6s var(--out) .3s backwards}
 @keyframes encre{from{opacity:.13}}
 .p[role]{cursor:pointer}
@@ -95,7 +105,7 @@ summary::-webkit-details-marker{display:none}
 
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important}
 .carte,.carte.la{transform:none;opacity:0;transition:opacity .2s}.carte.la{opacity:1}.feuille,.la .feuille{transform:rotateY(180deg);transition:none}
-.avis{transition:opacity .2s}.p .m,.plein{transition:none!important;transform:none!important}}
+.visite .tirage{transition:none}.eveil .tirage{transform:none}.avis{transition:opacity .2s}.p .m,.plein{transition:none!important;transform:none!important}}
 
 .entree{display:block;padding:32px 40px 34px;max-width:440px;margin:auto}
 .erreur{color:var(--rouge);margin-top:16px}
@@ -106,3 +116,14 @@ summary::-webkit-details-marker{display:none}
 .integre body{padding:0}
 .integre main{width:min(100%,860px)}
 .integre .cartel{padding-bottom:8px}
+.integre .tete{display:none}
+
+/* Page d'essai qui imite la page WordPress de Nathalie (jamais en ligne) */
+.wp,.wp body{background:#fff;color:#111;font:400 18px/1.6 Inter,-apple-system,'Helvetica Neue',sans-serif}
+.wp header{display:flex;justify-content:space-between;align-items:center;padding:30px;font-weight:500;font-size:20px}
+.wp header b{background:#222;color:#fff;padding:12px 20px;font:500 16px/1.4 inherit}
+.wp h1{font-weight:500;font-size:32px;margin:50px 30px 30px}
+.wp main{width:min(100% - 60px,620px)}
+.wp main img{display:block;width:100%;height:auto;margin-top:28px}
+.wp main a{color:inherit;display:block;text-align:center}
+.wp footer{padding:60px 30px;font-size:15px}
