@@ -44,9 +44,9 @@
             </button>
           </div>
           <label for="prenom">Prénom</label>
-          <input id="prenom" ref="champPrenom" v-model="prenom" autocapitalize="words" maxlength="40" required enterkeyhint="next" @keydown.enter="suivant" />
+          <input id="prenom" ref="champPrenom" v-model="prenom" autocapitalize="words" maxlength="60" required enterkeyhint="next" @keydown.enter="suivant" />
           <label for="ville">Ville</label>
-          <input id="ville" ref="champVille" v-model="ville" autocapitalize="words" maxlength="40" required enterkeyhint="done" />
+          <input id="ville" ref="champVille" v-model="ville" autocapitalize="words" maxlength="60" required enterkeyhint="done" />
           <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
           <div class="bas">
             <button class="plein" :disabled="occupe">Enregistrer</button>
@@ -155,6 +155,15 @@ const parNum = () => {
   num.value = "";
   annoncer("Il faut un numéro de 1 à 100.");
 };
+// Un nom long s'écrit plus petit pour rester visible en entier. Pas sous 16 px : l'iPhone zoomerait.
+watch([ouvert, prenom, ville], () => {
+  for (const champ of [champPrenom.value, champVille.value]) {
+    if (!champ) continue;
+    champ.style.fontSize = "";
+    let t = parseFloat(getComputedStyle(champ).fontSize);
+    while (t > 16 && champ.scrollWidth > champ.clientWidth) champ.style.fontSize = `${--t}px`;
+  }
+}, { flush: "post" });
 const suivant = (e) => {
   if (ville.value) return;
   e.preventDefault();

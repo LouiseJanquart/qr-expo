@@ -46,11 +46,12 @@ canvas{display:block;width:100%}
 .la .feuille{transform:rotateY(180deg);transition:transform .75s var(--flip) .42s}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papier);transition:box-shadow .4s}
 .la .face{box-shadow:0 1px 3px rgb(37 50 74/.2),0 18px 44px -8px rgb(37 50 74/.38)}
-.dos{font-family:Piazzolla,Georgia,serif;color:var(--encre);transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:flex-end;padding:9%;line-height:1.1}
-.dos strong{font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
-.dos em{font-style:normal;font-size:clamp(18px,.085*var(--c),28px);margin-top:.25em;overflow-wrap:anywhere}
+.dos{font-family:Piazzolla,Georgia,serif;color:var(--encre);transform:rotateY(180deg);display:flex;flex-direction:column;padding:9%;line-height:1.1}
+.dos strong{font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+.entiers span{white-space:nowrap}
+.dos em{font-style:normal;margin-top:.25em;text-wrap:balance}
 .dos img{position:absolute;top:9%;right:9%;width:15%}
-.dos i{font-style:normal;color:var(--claire);margin-bottom:auto;font-size:18px}
+.dos i{font-style:normal;color:var(--claire);flex:none;height:calc(.18*var(--c));margin-bottom:auto;font-size:18px}
 
 /* Encoder : on écrit au dos du morceau */
 .num{display:flex;align-items:last baseline;gap:10px}
