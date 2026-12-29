@@ -7,7 +7,7 @@
         <div class="face dos" role="status">
           <i>{{ c.id }}</i>
           <img src="/gravure/tampon.jpg" alt="" />
-          <strong :style="{ fontSize: c.taille }">{{ c.adopter_name }}</strong>
+          <strong><template v-for="mot in c.adopter_name.match(/((et|&) +)?\S+/g)"><span>{{ mot }}</span>{{ " " }}</template></strong>
           <em>{{ c.city }}</em>
         </div>
       </div>
@@ -42,6 +42,29 @@ const refermer = () => {
   }
 };
 
+// Le prénom s'écrit en grand, et rétrécit jusqu'à tenir en entier, sans couper un mot. La ville ne rétrécit qu'ensuite.
+// Un prénom composé reste sur une ligne (et « et » avec le prénom qui suit), sauf s'il devait devenir trop petit.
+const ajuster = (dos, S) => {
+  const [nom, ville] = dos.querySelectorAll("strong, em");
+  const depart = [Math.min(64, S * 0.17), Math.max(18, Math.min(28, S * 0.085))];
+  let [n, v] = depart;
+  const deborde = () =>
+    nom.scrollWidth > nom.clientWidth || ville.scrollWidth > ville.clientWidth || ville.offsetTop + ville.offsetHeight > S * 0.91 + 1;
+  dos.classList.add("entiers");
+  for (;;) {
+    if (n < S * 0.1 && dos.classList.contains("entiers")) {
+      dos.classList.remove("entiers");
+      [n, v] = depart;
+    }
+    nom.style.fontSize = `${n}px`;
+    ville.style.fontSize = `${v}px`;
+    if (v <= 13 || !deborde()) break;
+    if (n <= v * 1.15) v--;
+    n--;
+  }
+  dos.style.overflowWrap = "anywhere"; // dernier recours, pour un mot démesuré
+};
+
 // Le morceau part de sa place, grandit sans sortir du tirage, puis se retourne.
 const ouvrir = async (id) => {
   refermer();
@@ -55,12 +78,10 @@ const ouvrir = async (id) => {
   const borne = (v, m) => Math.max(b.width * 0.05, Math.min(m - S - b.width * 0.05, v - S / 2));
   const x = borne(cx, b.width);
   const y = borne(cy, b.height);
-  const mot = Math.max(...p.adopter_name.split(/[\s-]/).map((m) => m.length));
   cartes.value.push({
     ...p,
     cle: ++cle,
     la: false,
-    taille: `${Math.max(20, Math.min(S * 0.17, (S * 1.45) / mot))}px`,
     style: {
       left: `${x}px`,
       top: `${y}px`,
@@ -72,6 +93,7 @@ const ouvrir = async (id) => {
   });
   const carte = cartes.value.at(-1);
   await nextTick();
+  ajuster(tirage.value.querySelector(".carte:last-of-type .dos"), S);
   tirage.value.offsetWidth; // le navigateur prend la position de départ avant l'animation
   carte.la = true;
 };
